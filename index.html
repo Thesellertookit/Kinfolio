@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light only">
 <meta name="description" content="Kinfolio — a private, offline family health records binder.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kinfolio">
@@ -348,7 +348,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9em}
 <div id="print-root"></div>
 <script>
 /* Kinfolio Family Health Binder · © Your Shop Name. Personal use only — please don't resell or redistribute. */
-const EDITION='demo';window.DEMO_LOCKED=['r/labs', 'r/imaging', 'r/procedures', 'r/expenses', 'r/documents', 'r/custom', 'reports', 'ai', 'calendar'];window.BUY_URL='https://www.etsy.com/shop/YOUR-SHOP-NAME';
+const EDITION='demo';window.DEMO_LOCKED=['r/labs', 'r/imaging', 'r/procedures', 'r/expenses', 'r/documents', 'r/custom', 'reports', 'ai', 'calendar'];window.BUY_URL='https://www.etsy.com/listing/4638089301/medical-binder-app-medical-records';
 /* Minimal QR Code encoder (byte mode, ECC L/M) — offline, no dependencies. */
 const QR = (() => {
   const ECC_CW = {
@@ -732,6 +732,7 @@ const isLocked = r => LOCKED.includes(r);
 function applyAppearance() {
   const s = S().settings, html = document.documentElement;
   html.dataset.theme = s.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'lamplight' : 'heirloom') : s.theme;
+  html.style.colorScheme = ['lamplight', 'ink'].includes(html.dataset.theme) ? 'dark' : 'light';
   html.classList.toggle('large', !!s.largeText); html.classList.toggle('hc', !!s.highContrast); html.classList.toggle('rm', !!s.reduceMotion);
   const fs = { small: 13.5, default: 15, large: 16.5, xl: 18.5 }[s.textSize] || 15;
   html.style.setProperty('--fs', (s.largeText ? Math.max(fs, 18) : fs) + 'px');
@@ -2074,6 +2075,7 @@ function removeSample() {
   try { st = await DB.get(); } catch { st = null; }
   if (!st && DB.mode === 'idb') { try { const ls = localStorage.getItem(APP.storeKey); if (ls) st = JSON.parse(ls); } catch { } }
   STATE = st ? migrate(st) : defaultState();
+  if (EDITION === 'demo') { STATE.settings.theme = 'heirloom'; STATE.settings.accent = ''; STATE.settings.highContrast = false; }
   applyAppearance();
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => S().settings.theme === 'auto' && applyAppearance());
   renderShell();
